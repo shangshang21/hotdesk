@@ -24,7 +24,7 @@ const reasonWords={
 const platformNames={toutiao:'今日头条',penguin:'企鹅号',baijiahao:'百家号',weitoutiao:'微头条',video60:'口播'};
 const root=document.createElement('div');
 root.id='nr-production';
-root.innerHTML='<div class="nr-brand"><small id="nr-demo-tag" hidden>离线合成演练 · 非真实新闻</small></div><button type="button" class="nr-workshop" id="nr-workshop" title="打开内部工作站">工作站 ↗</button><section class="nr-opening" id="nr-opening"><div class="nr-paper"><p class="nr-kicker">今夜 · 稿签</p><label for="nr-topic">这篇写什么</label><select id="nr-topic" aria-label="选择今晚的选题" disabled><option>正在连接报馆…</option></select><label class="nr-new-label" id="nr-new-label" hidden>新的选题<input id="nr-new" maxlength="280" placeholder="写一句你关心的新闻"></label><p id="nr-opening-note" class="nr-small" role="status">正在确认本地服务。</p><button id="nr-start" type="button" disabled>今晚开馆 <span aria-hidden="true">→</span></button></div></section><section class="nr-floor" id="nr-floor" hidden><div class="nr-copy"><p class="nr-chapter" id="nr-chapter"></p><h2 id="nr-line"></h2><p class="nr-status" id="nr-status" role="status" aria-live="polite"></p><aside id="nr-live-slip" class="nr-live-slip" aria-label="本次后台实况稿签" aria-live="polite" hidden><header><span id="nr-live-label"></span><span id="nr-live-topic"></span></header><div id="nr-live-lines"></div></aside><div class="nr-foot-note"><span id="nr-counts"></span><span id="nr-wait"></span></div></div><div class="nr-controls"><button id="nr-film-pause" type="button">暂停画面</button><button id="nr-jump" type="button">到实际工位</button><button id="nr-retry" type="button" hidden>继续后台</button><button id="nr-open-article" type="button" hidden>阅读成稿</button><details class="nr-tools"><summary aria-label="其他操作" title="其他操作">···</summary><div class="nr-tools-menu"><button id="nr-task" type="button">暂停后台</button><button id="nr-back" type="button">回到门口</button><button id="nr-legacy-studio" type="button">原版工作站 ↗</button></div></details></div></section><section class="nr-article" id="nr-article" hidden role="region" aria-label="文章交付"><article class="nr-article-sheet"><header><div class="nr-kicker">夜报 · 编辑成稿</div><button id="nr-close-article" type="button">返回镜头 ×</button></header><div id="nr-article-body"></div></article></section>';
+root.innerHTML='<div class="nr-brand"><small id="nr-demo-tag" hidden>离线合成演练 · 非真实新闻</small></div><button type="button" class="nr-workshop" id="nr-workshop" title="打开内部工作站">工作站 ↗</button><button type="button" class="nr-sound" id="nr-sound" aria-pressed="false" hidden>声音 · 关</button><section class="nr-opening" id="nr-opening"><div class="nr-paper"><p class="nr-kicker">今夜 · 稿签</p><label for="nr-topic">这篇写什么</label><select id="nr-topic" aria-label="选择今晚的选题" disabled><option>正在连接报馆…</option></select><label class="nr-new-label" id="nr-new-label" hidden>新的选题<input id="nr-new" maxlength="280" placeholder="写一句你关心的新闻"></label><p id="nr-opening-note" class="nr-small" role="status">正在确认本地服务。</p><button id="nr-start" type="button" disabled>今晚开馆 <span aria-hidden="true">→</span></button></div></section><section class="nr-floor" id="nr-floor" hidden><div class="nr-copy"><p class="nr-chapter" id="nr-chapter"></p><h2 id="nr-line"></h2><p class="nr-status" id="nr-status" role="status" aria-live="polite"></p><aside id="nr-live-slip" class="nr-live-slip" aria-label="本次后台实况稿签" aria-live="polite" hidden><header><span id="nr-live-label"></span><span id="nr-live-topic"></span></header><div id="nr-live-lines"></div></aside><div class="nr-foot-note"><span id="nr-counts"></span><span id="nr-wait"></span></div></div><div class="nr-controls"><button id="nr-film-pause" type="button">暂停画面</button><button id="nr-jump" type="button">到实际工位</button><button id="nr-retry" type="button" hidden>继续后台</button><button id="nr-open-article" type="button" hidden>阅读成稿</button><details class="nr-tools"><summary aria-label="其他操作" title="其他操作">···</summary><div class="nr-tools-menu"><button id="nr-task" type="button">暂停后台</button><button id="nr-back" type="button">回到门口</button><button id="nr-legacy-studio" type="button">原版工作站 ↗</button></div></details></div></section><section class="nr-article" id="nr-article" hidden role="region" aria-label="文章交付"><article class="nr-article-sheet"><header><div class="nr-kicker">夜报 · 编辑成稿</div><button id="nr-close-article" type="button">返回镜头 ×</button></header><div id="nr-article-body"></div></article></section>';
 document.body.append(root);
 document.documentElement.classList.add('night-production');
 
@@ -155,6 +155,8 @@ function renderingStatus() {
   if(P.filmPaused)line='画面暂停 · '+line;
   else if(scene>0&&scene<actualPosition()&&realStageDone(scene))line='已完成工序回放 · '+line;
   setText('#nr-status',line);
+  // 一切正常时只留大字和这一幕的成果；等待、暂停、出错才把状态亮出来。
+  $('#nr-floor').dataset.quiet=String(!P.failed&&!P.filmPaused&&!blocked&&['running','preparing','complete'].includes(r?.status)&&(scene<actualPosition()||r?.status==='complete'));
   const c=s?.counts;
   const stats=[];
   if(c&&scene>=1)stats.push(c.sources+'份素材');
@@ -313,7 +315,13 @@ $('#nr-back').addEventListener('click',()=>{
 $('#nr-workshop').addEventListener('click',()=>window.open('/newsroom/workbench/','_blank','noopener,noreferrer'));
 $('#nr-legacy-studio').addEventListener('click',()=>window.open('/studio/','_blank','noopener,noreferrer'));
 window.addEventListener('newsroom:open-article',()=>{if(P.article&&actualPosition()===8){P.articleSeen=true;showArticle();}});
-window.addEventListener('newsroom:production-ready',()=>updateFrame(true));
+window.addEventListener('newsroom:production-ready',()=>{updateFrame(true);$('#nr-sound').hidden=!window.__bao?.sound;});
+$('#nr-sound').addEventListener('click',async()=>{
+  const b=$('#nr-sound'),on=b.getAttribute('aria-pressed')!=='true';b.disabled=true;if(on)b.textContent='声音 · 取';
+  try{await window.__bao.sound(on);b.setAttribute('aria-pressed',String(on));b.textContent=on?'声音 · 开':'声音 · 关';}
+  catch{b.setAttribute('aria-pressed','false');b.textContent='声音 · 没取到';}
+  finally{b.disabled=false;}
+});
 document.addEventListener('newsroom:production-ready',()=>updateFrame(true));
 loadIndex();
 const beat=setInterval(()=>{if(!P.started){if(!P.lastFrameKey)updateFrame();return;}autoAdvance();renderingStatus();updateFrame();},500);

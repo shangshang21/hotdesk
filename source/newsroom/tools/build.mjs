@@ -1,4 +1,4 @@
-// Rebuild the integrated (silent) newsroom renderer in this repository.
+// Rebuild the integrated newsroom renderer in this repository.
 // The Hotdesk production shell/controller and pre-rendered media are independent.
 import { build } from 'esbuild';
 import fs from 'node:fs';

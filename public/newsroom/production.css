@@ -192,3 +192,16 @@ html[data-production-scene='3'] .nr-status{font-size:10px;line-height:1.28}
   html[data-production-scene='3'] #nr-live-label{font-size:9px}
   html[data-production-scene='3'] #nr-live-topic,html[data-production-scene='3'] #nr-live-lines p{font-size:10px}
 }
+
+
+/* 画面已经讲清楚的时候，字幕只留一句大字和这一幕真做出来的东西。
+   状态文字还在页面里供读屏使用；等待、暂停、出错时照常显示。
+   预渲染镜头里的字只是示意，所以那两种模式保留完整稿签。 */
+.nr-floor[data-quiet='true'] .nr-status,.nr-floor[data-quiet='true'] .nr-foot-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+html:not([data-production-render='clips']):not([data-production-render='stills']) .nr-floor[data-quiet='true'] .nr-live-slip header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html:not([data-production-render='clips']):not([data-production-render='stills']) .nr-floor[data-quiet='true'] #nr-live-lines p{white-space:normal;font-size:13px;line-height:1.5}
+.nr-sound{position:absolute;top:clamp(18px,3.4vh,32px);right:calc(clamp(18px,3.2vw,42px) + 92px);pointer-events:auto;background:none;color:var(--nr-paper);border:0;border-bottom:2px solid #c5cbb2;border-radius:0 0 35% 12%;padding:3px 4px;font:400 12px/1.4 Shou,Song,"Noto Serif CJK SC",serif;letter-spacing:.09em;cursor:pointer}
+.nr-sound[hidden]{display:none}.nr-sound[aria-pressed='true']{color:var(--nr-accent)}
+@media(max-width:740px){.nr-sound{top:14px;right:98px}}
+/* 印刷间是浅色的，右上角两个按钮垫一块墨色才看得见 */
+html[data-production-scene='5'] .nr-sound,html[data-production-scene='5'] .nr-workshop,html[data-production-scene='6'] .nr-sound,html[data-production-scene='6'] .nr-workshop{background:var(--nr-ink);padding:3px 7px}

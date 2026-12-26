@@ -34,7 +34,7 @@ export function createApp(store=new Store()){
           const requested=decodeURIComponent(url.pathname.slice('/newsroom/'.length));
           const rel=requested==='workbench/'?'index.html':requested==='scene/'?'scene/index.html':requested||'production.html';
           const asset=resolve(root,rel);
-          const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.mp4':'video/mp4','.txt':'text/plain; charset=utf-8'};
+          const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.mp4':'video/mp4','.m4a':'audio/mp4','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8'};
           const mime=types[extname(asset)];
           if(!mime||!asset.startsWith(resolve(root)+sep)||!existsSync(asset)||!statSync(asset).isFile()||!realpathSync(asset).startsWith(realpathSync(root)+sep))return send(404,{error:'不存在'});
           if(rel.startsWith('scene/')&&mime.startsWith('text/html'))res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; media-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");

@@ -119,7 +119,7 @@ test('工作台与原报馆场景由同一源加载：入口、脚本、样式�
   for (const [file, mime] of [
     ['workbench.js', /^text\/javascript/], ['workbench.css', /^text\/css/],
     ['scene/app.js', /^text\/javascript/], ['scene/style.css', /^text\/css/],
-    ['scene/fonts/song.woff2', /^font\/woff2/], ['scene/stills/2.jpg', /^image\/jpeg/],
+    ['scene/fonts/song.woff2', /^font\/woff2/], ['scene/sound/press.m4a', /^audio\/mp4/], ['scene/stills/2.jpg', /^image\/jpeg/],
   ]) {
     const res = await get('/newsroom/' + file);
     assert.equal(res.status, 200, file);
@@ -153,7 +153,12 @@ test('原作渲染器随仓库保留源码和锁定依赖，不需要原仓库�
   const lock=JSON.parse(readFileSync(join(rendererRoot,'package-lock.json'),'utf8'));
   assert.ok(lock.packages['node_modules/three']?.integrity);assert.ok(lock.packages['node_modules/esbuild']?.integrity);
   for(const p of ['src/main.js','src/press.js','src/press-art.js','src/table.js','src/verify-art.js','src/production-data.js','tools/build.mjs','PROVENANCE.md'])assert.ok(existsSync(join(rendererRoot,p)),p);
-  assert.doesNotMatch(readFileSync(join(rendererRoot,'src/main.js'),'utf8'),/from ['"].*sound\.js/);
+  // 声音随仓库带着，但默认关：页面上的开关初始是关，点开以后才去取文件，而且每个文件都在仓库里。
+  const page=readFileSync(join(projectDir,'public/newsroom/production.js'),'utf8');
+  assert.match(page,/id="nr-sound" aria-pressed="false" hidden/);
+  assert.match(readFileSync(join(rendererRoot,'src/main.js'),'utf8'),/let score=null,player=null;/);
+  const sounds=join(projectDir,'public/newsroom/scene/sound');
+  for(const item of Object.values(JSON.parse(readFileSync(join(sounds,'index.json'),'utf8'))))for(const f of item.files||[])assert.ok(existsSync(join(sounds,f)),f);
 });
 test('锁定依赖下的独立目录重建与发布的四项渲染资产逐字节匹配',{
   skip:!existsSync(join(rendererRoot,'node_modules/esbuild/package.json'))?'如需验证可重建性，请先 npm --prefix source/newsroom ci':false,

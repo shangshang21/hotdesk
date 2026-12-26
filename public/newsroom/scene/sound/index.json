@@ -1,0 +1,249 @@
+{
+ "draw": {
+  "files": [
+   "draw1.m4a",
+   "draw2.m4a",
+   "draw3.m4a"
+  ],
+  "loop": false
+ },
+ "fold": {
+  "files": [
+   "fold.m4a"
+  ],
+  "loop": false
+ },
+ "slip": {
+  "files": [
+   "slip1.m4a",
+   "slip2.m4a",
+   "slip3.m4a",
+   "slip4.m4a"
+  ],
+  "loop": false
+ },
+ "gulp": {
+  "files": [
+   "gulp1.m4a",
+   "gulp2.m4a",
+   "gulp3.m4a"
+  ],
+  "loop": false
+ },
+ "night": {
+  "files": [
+   "night.m4a"
+  ],
+  "loop": true,
+  "loopStart": 0.3,
+  "loopEnd": 8.3
+ },
+ "sieve": {
+  "files": [
+   "sieve1.m4a",
+   "sieve2.m4a",
+   "sieve3.m4a"
+  ],
+  "loop": false,
+  "order": "step"
+ },
+ "fall": {
+  "files": [
+   "fall1.m4a",
+   "fall2.m4a",
+   "fall3.m4a"
+  ],
+  "loop": false
+ },
+ "pass": {
+  "files": [
+   "pass1.m4a",
+   "pass2.m4a",
+   "pass3.m4a"
+  ],
+  "loop": false,
+  "order": "step"
+ },
+ "tear": {
+  "files": [
+   "tear.m4a"
+  ],
+  "loop": false
+ },
+ "stitch": {
+  "files": [
+   "stitch1.m4a",
+   "stitch2.m4a",
+   "stitch3.m4a",
+   "stitch4.m4a",
+   "stitch5.m4a",
+   "stitch6.m4a",
+   "stitch7.m4a",
+   "stitch8.m4a",
+   "stitch9.m4a",
+   "stitch10.m4a",
+   "stitch11.m4a",
+   "stitch12.m4a",
+   "stitch13.m4a",
+   "stitch14.m4a",
+   "stitch15.m4a",
+   "stitch16.m4a",
+   "stitch17.m4a",
+   "stitch18.m4a",
+   "stitch19.m4a",
+   "stitch20.m4a",
+   "stitch21.m4a",
+   "stitch22.m4a",
+   "stitch23.m4a"
+  ],
+  "loop": false,
+  "order": "step"
+ },
+ "ink": {
+  "files": [
+   "ink.m4a"
+  ],
+  "loop": false
+ },
+ "lamp-on": {
+  "files": [
+   "lamp-on.m4a"
+  ],
+  "loop": false
+ },
+ "rush": {
+  "files": [
+   "rush.m4a"
+  ],
+  "loop": false
+ },
+ "stamp": {
+  "files": [
+   "stamp1.m4a",
+   "stamp2.m4a"
+  ],
+  "loop": false
+ },
+ "burn": {
+  "files": [
+   "burn.m4a"
+  ],
+  "loop": false
+ },
+ "fire": {
+  "files": [
+   "fire.m4a"
+  ],
+  "loop": true,
+  "loopStart": 0.3,
+  "loopEnd": 6.3
+ },
+ "scholar": {
+  "files": [
+   "scholar1.m4a",
+   "scholar2.m4a",
+   "scholar3.m4a"
+  ],
+  "loop": false
+ },
+ "shouter": {
+  "files": [
+   "shouter1.m4a",
+   "shouter2.m4a",
+   "shouter3.m4a"
+  ],
+  "loop": false
+ },
+ "hmm": {
+  "files": [
+   "hmm.m4a"
+  ],
+  "loop": false
+ },
+ "crumple": {
+  "files": [
+   "crumple1.m4a",
+   "crumple2.m4a",
+   "crumple3.m4a"
+  ],
+  "loop": false
+ },
+ "toss": {
+  "files": [
+   "toss1.m4a",
+   "toss2.m4a",
+   "toss3.m4a"
+  ],
+  "loop": false
+ },
+ "merge": {
+  "files": [
+   "merge.m4a"
+  ],
+  "loop": false
+ },
+ "press": {
+  "files": [
+   "press.m4a"
+  ],
+  "loop": false
+ },
+ "press-loop": {
+  "files": [
+   "press-loop.m4a"
+  ],
+  "loop": true,
+  "loopStart": 0.3,
+  "loopEnd": 9.18889
+ },
+ "spit": {
+  "files": [
+   "spit.m4a"
+  ],
+  "loop": false
+ },
+ "bundle": {
+  "files": [
+   "bundle.m4a"
+  ],
+  "loop": false
+ },
+ "engine": {
+  "files": [
+   "engine.m4a"
+  ],
+  "loop": true,
+  "loopStart": 0.3,
+  "loopEnd": 3.72857
+ },
+ "lever": {
+  "files": [
+   "lever.m4a"
+  ],
+  "loop": false
+ },
+ "horn": {
+  "files": [
+   "horn.m4a"
+  ],
+  "loop": false
+ },
+ "windows": {
+  "files": [
+   "windows.m4a"
+  ],
+  "loop": false
+ },
+ "out": {
+  "files": [
+   "out.m4a"
+  ],
+  "loop": false
+ },
+ "coin": {
+  "files": [
+   "coin.m4a"
+  ],
+  "loop": false
+ }
+}

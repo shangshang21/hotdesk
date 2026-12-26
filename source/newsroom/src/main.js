@@ -4,6 +4,7 @@ import { Street } from './street.js';
 import { Sieve } from './sieve.js';
 import { Table } from './table.js';
 import { Press, slam } from './press.js';
+import { Score, Player } from './sound.js';
 import { Depart, DT } from './depart.js';
 import { City, QT } from './city.js';
 import { Spread, HTML } from './spread.js';
@@ -35,8 +36,14 @@ $('main').insertAdjacentHTML('beforeend', '<div class="hint" aria-hidden="true">
 let vh = innerHeight, vw = innerWidth, tops = [];
 const measure = () => { const H = main.offsetHeight; tops = ST.map(s => s.el.offsetHeight ? s.el.offsetTop : H); tops.push(H); const sp = $('.spread'); sp.style.top = Math.min(0, innerHeight - sp.offsetHeight) + 'px'; };
 
-// 本项目只移植视觉。不会加载 one-street 的音频资源。
-// 原作者的完整有声滚动作品仍留在 one-street 仓库。
+// 声音：默认静音，点开才下载。跟着画面进度响，不代表后台进度。
+let score=null,player=null;
+async function productionSound(on){
+  if(on&&!player){const next=new Player();player=next;try{await next.start(new URL('sound/',import.meta.url).href)}catch(err){player=null;score=null;throw err}}
+  player?.set(on);score=on?new Score(player):null;return !!on
+}
+function productionScore(i,p,t){score?.update({p:ST.map((_,k)=>k===i?p:k<i?1:0),on:i,slam:9,black:false,d:1},t)}
+document.addEventListener('visibilitychange',()=>{if(!player?.c||!score)return;document.hidden?player.c.suspend():player.c.resume()});
 
 // ---------- 画面 ----------
 let E, st, cam, cur = -1, dprMax, dpr;
@@ -78,7 +85,7 @@ function showProductionScene(data={}){
   const i=Number(data.station);if(!allowedProductionStation(i))return false;
   const changed=showProductionData(data),now=performance.now(),previous=productionCurrent,switched=previous?.i!==i;
   setPhase(data.phase||'waiting');root.dataset.productionScene=String(i);
-  if(switched){const from=still?prodTarget(i):prodOpen[i];productionCurrent={i,p:from,from,target:prodTarget(i),elapsed:0,time:3,last:now};productionSlow=0;if(previous)prodTransition()}
+  if(switched){const from=still?prodTarget(i):prodOpen[i];productionCurrent={i,p:from,from,target:prodTarget(i),elapsed:0,time:3,last:now};productionSlow=0;if(previous)prodTransition();if(i===5)setTimeout(()=>{if(productionCurrent?.i===5&&!productionPaused)score?.sink.shot('press',0,1,1,0,true)},450)}
   else {productionCurrent.target=prodTarget(i);productionCurrent.last=now}
   productionPaper(i);if(i===8&&productionCurrent.p>.5)ST[8].el.classList.add('production-unfolded');else if(switched)ST[8].el.classList.remove('production-unfolded');
   if(productionRenderer==='clips'){productionClipScene(i);if(i===8)ST[8].el.classList.add('production-unfolded');return true}
@@ -99,7 +106,7 @@ function prodAnimate(ts){
   const start=performance.now();productionWall=ts;
   const alpha=still?1:clamp(cur.elapsed/prodLength[cur.i]),ease=alpha*alpha*(3-2*alpha);
   cur.p=cur.from+(cur.target-cur.from)*ease;
-  try{prodRender(cur.i,cur.p,cur.time)}catch(err){console.error('Production scene render failed; using original stills.',err);productionFallback();return}productionFramePending=false;
+  try{prodRender(cur.i,cur.p,cur.time);productionScore(cur.i,cur.p,cur.time)}catch(err){console.error('Production scene render failed; using original stills.',err);productionFallback();return}productionFramePending=false;
   if(cur.i===8&&cur.p>.75)ST[8].el.classList.add('production-unfolded');
   const cost=performance.now()-start;
   // Ignore the initial scene compilation; assess actual completed draws.
@@ -296,6 +303,7 @@ for (const i of [2, 3]) { // 后面几站等有空再备
   window.__bao = { slam, rec: (y, t, d) => { frozen = true; fixed = false; root.style.scrollBehavior = 'auto'; scrollTo(0, y); drawT = d * 6.2; frame(y, t, 0); }, state, pullAt: (t) => { release(); Object.assign(pull, { on: true, at: t, k: null, auto: false }); }, pull: (k, auto) => { release(); pull.k = k; pull.auto = !!auto; }, goto, play: () => { frozen = null; fixed = false; }, E, info: () => ({ ...E.r.info.render, dpr, fps: window.__fps }), tops: () => tops, yOf, draw: (d) => { drawT = d * 6.2; }, frame: (y, t, d = 99) => { frozen = true; drawT = d; frame(y, t, 0); } };
   if(production){
     window.__bao.productionScene=showProductionScene;
+    window.__bao.sound=productionSound;
     window.__bao.goto=(i,p,t=3)=>{if(!allowedProductionStation(i))return false;p=Number.isFinite(p)?clamp(p):prodTarget(i);productionCurrent={i,p,from:p,target:p,elapsed:prodLength[i],time:t,last:performance.now()};root.dataset.productionScene=String(i);productionPaper(i);slam.set(t,9);pull.k=0;prodRender(i,p,t);return true};
     window.__bao.play=()=>{if(!productionRAF)productionRAF=requestAnimationFrame(prodAnimate)};
     frozen=true;fixed=true;
