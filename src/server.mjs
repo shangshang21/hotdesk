@@ -1,13 +1,15 @@
 import { createServer } from 'node:http';
-import { readFileSync, existsSync, statSync, createReadStream } from 'node:fs';
+import { readFileSync, existsSync, statSync, createReadStream, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { randomBytes } from 'node:crypto';
-import {join} from 'node:path';
+import {join,resolve,sep,extname} from 'node:path';
 import { Store, now } from './store.mjs';
 import { callTool } from './tools.mjs';
 import { exportMarkdown,validate } from './pipeline.mjs';
-import { modelConfigured,runPipeline } from './worker.mjs';
+import { modelConfigured } from './worker.mjs';
+import {startNewsroomRun} from './newsroom-run.mjs';
 import {imageFile} from './publish-pack.mjs';
+import {newsroomVisual,newsroomIndex} from './newsroom-visual.mjs';
 
 export function createApp(store=new Store()){
   const token=randomBytes(32).toString('hex');
@@ -19,9 +21,50 @@ export function createApp(store=new Store()){
     try{
       if(req.headers.origin&&req.headers.origin!==origin)return send(403,{error:'不允许跨站请求'});
       if(req.method==='GET'){
+        // The cinematic newsroom is now the default entry. Keep the complete
+        // original article/video studio at a stable, explicit same-origin URL.
+        if(url.pathname==='/') {res.writeHead(302,{Location:'/newsroom/'+url.search});return res.end();}
+        if(url.pathname==='/studio') {res.writeHead(302,{Location:'/studio/'+url.search});return res.end();}
+        // Private, same-origin workbench. Only bundled assets under its directory are served.
+        if(url.pathname==='/newsroom') {res.writeHead(302,{Location:'/newsroom/'+url.search});return res.end();}
+        if(url.pathname==='/newsroom/scene') {res.writeHead(302,{Location:'/newsroom/scene/'+url.search});return res.end();}
+        if(url.pathname==='/newsroom/workbench'){res.writeHead(302,{Location:'/newsroom/workbench/'+url.search});return res.end();}
+        if(url.pathname.startsWith('/newsroom/')){
+          const root=fileURLToPath(new URL('../public/newsroom/',import.meta.url));
+          const requested=decodeURIComponent(url.pathname.slice('/newsroom/'.length));
+          const rel=requested==='workbench/'?'index.html':requested==='scene/'?'scene/index.html':requested||'production.html';
+          const asset=resolve(root,rel);
+          const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.mp4':'video/mp4','.txt':'text/plain; charset=utf-8'};
+          const mime=types[extname(asset)];
+          if(!mime||!asset.startsWith(resolve(root)+sep)||!existsSync(asset)||!statSync(asset).isFile()||!realpathSync(asset).startsWith(realpathSync(root)+sep))return send(404,{error:'不存在'});
+          if(rel.startsWith('scene/')&&mime.startsWith('text/html'))res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; media-src 'none'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
+          // Video is a bundled, non-user-controlled illustration only. Support
+          // byte ranges for mobile/Safari playback without loading every clip
+          // in memory. All path realpath checks above still apply.
+          if(mime==='video/mp4'){
+            if(!/^scene\/clips\/(?:[0-8]|portrait\/[345])\.mp4$/.test(rel))return send(404,{error:'不存在'});
+            const size=statSync(asset).size,header=req.headers.range;
+            const headers={'Content-Type':mime,'Accept-Ranges':'bytes','Cache-Control':'private, max-age=600'};
+            let start=0,end=size-1,status=200;
+            if(header){
+              const m=/^bytes=(\d*)-(\d*)$/.exec(header);
+              if(!m||(!m[1]&&!m[2])){res.writeHead(416,{...headers,'Content-Range':'bytes */'+size});return res.end();}
+              if(!m[1]){const suffix=Number(m[2]);if(!Number.isSafeInteger(suffix)||suffix<=0){res.writeHead(416,{...headers,'Content-Range':'bytes */'+size});return res.end();}start=Math.max(0,size-suffix);}
+              else{start=Number(m[1]);end=m[2]?Math.min(Number(m[2]),size-1):size-1;}
+              if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||start>end){res.writeHead(416,{...headers,'Content-Range':'bytes */'+size});return res.end();}
+              status=206;headers['Content-Range']=`bytes ${start}-${end}/${size}`;
+            }
+            headers['Content-Length']=end-start+1;
+            res.writeHead(status,headers);return createReadStream(asset,{start,end}).pipe(res);
+          }
+          res.writeHead(200,{'Content-Type':mime});return res.end(readFileSync(asset));
+        }
+
         if(url.pathname==='/api/health')return send(200,{app:'hotdesk-local',version:'0.4.0',data_dir:store.dir});
         if(url.pathname==='/api/session')return send(200,{token});
         if(url.pathname==='/api/state')return send(200,{topics:store.list(),video_projects:store.listVideoProjects(),jobs:store.jobs(),model_configured:modelConfigured(),config:{feeds:store.setting('feeds',[]),trendradar_path:store.setting('trendradar_path',''),newsnow_base:store.setting('newsnow_base','http://127.0.0.1:4444/api/s')},claims:store.db.prepare("SELECT topic_id,stage,actor,expires_at FROM claims WHERE status='active' AND expires_at>?").all(now())});
+        if(url.pathname==='/api/newsroom/state')return send(200,{...newsroomIndex(store),model_configured:modelConfigured()});
+        if(url.pathname.startsWith('/api/newsroom/visual/'))return send(200,newsroomVisual(store,url.pathname.split('/').at(-1)));
         if(url.pathname==='/api/video_projects')return send(200,{projects:store.listVideoProjects()});
         if(url.pathname.startsWith('/api/video_project/'))return send(200,store.getVideoProject(url.pathname.split('/').at(-1)));
         if(url.pathname.startsWith('/api/video_asset/')){
@@ -71,7 +114,7 @@ export function createApp(store=new Store()){
           res.writeHead(200,{'Content-Type':`image/${extension==='jpg'?'jpeg':extension}`});return res.end(bytes);
         }
         if(url.pathname.startsWith('/api/export/')){res.setHeader('Content-Disposition','attachment; filename="hotdesk-review.md"');return send(200,exportMarkdown(store,url.pathname.split('/').at(-1)),'text/markdown; charset=utf-8');}
-        const assets={'/':'index.html','/app.js':'app.js','/style.css':'style.css'};if(assets[url.pathname])return send(200,readFileSync(fileURLToPath(new URL(`../public/${assets[url.pathname]}`,import.meta.url)),'utf8'),url.pathname.endsWith('.js')?'text/javascript; charset=utf-8':url.pathname.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8');
+        const assets={'/studio/':'index.html','/studio/index.html':'index.html','/studio/app.js':'app.js','/studio/style.css':'style.css','/app.js':'app.js','/style.css':'style.css'};if(assets[url.pathname])return send(200,readFileSync(fileURLToPath(new URL(`../public/${assets[url.pathname]}`,import.meta.url)),'utf8'),url.pathname.endsWith('.js')?'text/javascript; charset=utf-8':url.pathname.endsWith('.css')?'text/css; charset=utf-8':'text/html; charset=utf-8');
         return send(404,{error:'不存在'});
       }
       if(req.method!=='POST')return send(405,{error:'不支持此方法'});
@@ -88,15 +131,25 @@ export function createApp(store=new Store()){
         store.event(null,'config_updated',{feed_ids:[...ids]});return send(200,{saved:true});
       }
       if(url.pathname==='/api/pause'){store.pause(a.topic_id,a.paused);return send(200,{ok:true});}
-      if(url.pathname==='/api/approve'){return send(200,{approved_artifact:store.approve(a.topic_id)});}
+      if(url.pathname==='/api/approve'){
+        if(a.expected_write_id!==undefined||a.expected_review_id!==undefined){
+          const w=store.latest(a.topic_id,'write'),r=store.latest(a.topic_id,'review');
+          if(!w||!r||w.id!==a.expected_write_id||r.id!==a.expected_review_id)return send(409,{error:'稿件或审查已变更，请重新核对最新版本'});
+        }
+        return send(200,{approved_artifact:store.approve(a.topic_id)});
+      }
       if(url.pathname==='/api/edit'){
         const old=store.latest(a.topic_id,a.stage);if(!old||old.id!==a.artifact_id)throw new Error('结果已被更新，请刷新后再编辑');
         const content=validate(store,a.topic_id,a.stage,a.content);
         return send(200,store.saveArtifact(a.topic_id,a.stage,content,'human-editor',store.basis(a.topic_id,a.stage),null));
       }
+      if(url.pathname==='/api/newsroom/start'){
+        const result=startNewsroomRun(store,a);return send(['preparing','running'].includes(result.status)?202:200,result);
+      }
       if(url.pathname==='/api/generate'){
         if(!modelConfigured())throw new Error('请通过 Agent 接口领取工序，或按 README 配置独立模型。');
-        runPipeline(store,a.topic_id).catch(e=>store.event(a.topic_id,'pipeline_error',{error:e.message}));return send(202,{queued:true});
+        const result=startNewsroomRun(store,{topic_id:a.topic_id,mode:'production'});
+        return send(['preparing','running'].includes(result.status)?202:200,{queued:['preparing','running'].includes(result.status),...result});
       }
       if(url.pathname.startsWith('/api/tool/')){
         const name=url.pathname.split('/').at(-1);

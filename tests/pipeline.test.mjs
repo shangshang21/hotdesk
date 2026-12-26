@@ -68,7 +68,10 @@ test('Web API 会话/跨站限制，失败编辑不丢旧版本，拒绝过期�
     res=await post({topic_id:t.id,stage:'editor',artifact_id:old.id,content:{}});assert.equal(res.status,400);assert.equal(s.latest(t.id,'editor').id,old.id);
     res=await post({topic_id:t.id,stage:'editor',artifact_id:old.id,content:{...old.content,reason:'人工修改'}});assert.equal(res.status,200);assert.equal(s.latest(t.id,'editor').version,2);
     res=await post({topic_id:t.id,stage:'editor',artifact_id:old.id,content:old.content});assert.equal(res.status,400);
-    const page=await (await fetch(base)).text();assert.match(page,/热点工坊/);
+    // The project home is now the connected newsroom; the original feature-
+    // complete studio remains a stable same-origin route.
+    const home=await fetch(base,{redirect:'manual'});assert.equal(home.status,302);assert.equal(home.headers.get('location'),'/newsroom/');
+    const page=await (await fetch(base+'/studio/')).text();assert.match(page,/热点工坊/);assert.match(page,/btn-mode-video/);
   }finally{await new Promise(r=>server.close(r));s.close();}
 });
 test('真实 MCP stdio 握手、工具发现、领取与提交共用 SQLite，无发布/人工确认工具',async()=>{

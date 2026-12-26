@@ -13,7 +13,8 @@
     "mcp": "node --env-file-if-exists=.env src/mcp.mjs",
     "setup:agents": "node scripts/setup-agents.mjs",
     "test": "node --experimental-test-module-mocks --test tests/*.test.mjs",
-    "check": "node --check src/server.mjs && node --check public/app.js"
+    "check": "node --check src/server.mjs && node --check public/app.js",
+    "build:newsroom": "npm --prefix source/newsroom run build --"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.26.0",

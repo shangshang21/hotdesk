@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10262a"><title>一条街 · 报馆今晚营业</title><link rel="stylesheet" href="/newsroom/workbench.css"><script src="/newsroom/workbench.js" defer></script></head>
+<body class="cinema">
+<header class="mast cinema-mast"><div class="bar"><a class="brand" href="/newsroom/" aria-label="报馆首页"><span class="tile">街</span><span>一条街<span class="thin"> / </span>报馆</span></a><span class="edition">THE STREET<span class="tiny-dot"></span> NIGHTLY EDITION</span><div class="mast-end"><span class="online" id="online" role="status">连接中</span><button id="open-workbench" class="studio-toggle" aria-expanded="false" aria-controls="studio">工作站 <span>↗</span></button></div></div></header>
+<main class="cinema-main">
+<div class="notice" id="error" role="alert" hidden></div>
+<section class="screen" aria-label="新闻生产影片">
+<div class="scene-wrap"><iframe title="一条街报馆三维工序插画" data-src="/newsroom/scene/index.html?workbench=1&amp;s=0&amp;dpr=1" id="scene"></iframe><video id="scene-video" class="scene-video" muted playsinline preload="metadata" hidden aria-label="原作3D预渲染片段"></video><img class="scene-poster" id="scene-poster" src="/newsroom/scene/stills/0.jpg" alt="报馆门口的原作静帧" fetchpriority="high"><span class="scene-feedback" id="scene-feedback" role="status">插画加载中 · 原作静帧预览</span><div class="screen-top"><div class="scene-label">一条街的夜 <span>/</span> SCENE <b id="station-index">00</b></div><button type="button" id="art-toggle" class="art-toggle" aria-pressed="false" title="切换实景三维与低性能静帧模式">切换为静帧</button></div><span class="scene-folio">HOTDESK<span>✳</span></span><div class="paper-wipe" id="paper-wipe" aria-hidden="true"></div><div class="film-scrim"></div><article class="cinema-sheet" id="cinema-sheet" hidden aria-label="真实成稿片尾"><div class="sheet-inner" id="sheet-inner"></div></article>
+<div class="film-title"><span class="eyebrow" id="caption-tag">工序插画 / STATION 00</span><h1 id="caption">报馆开门了。</h1><p id="scene-desc">一条街的夜，等一份次日清晨的报纸。</p></div>
+<div class="film-live"><i class="live-dot"></i><span id="film-status">等待启动</span><small id="film-detail"></small></div>
+</div>
+<div id="film-progress" class="film-progress" aria-label="实际生产进度">
+<div class="progress-label"><span>生产轨迹 <small>REAL PRODUCTION</small></span><strong id="progress-number">—</strong></div><div id="film-chapters" class="film-chapters"></div>
+</div>
+</section>
+<section class="film-bottom">
+<div class="film-story">
+<span class="eyebrow">今晚的稿签 <i></i><span id="film-synthetic" hidden>隔离演示 · 非真实新闻</span></span>
+<h2 id="story-title">等待选题</h2><p id="story-meta">新闻从查证开始，不从热搜的结论开始。</p>
+</div>
+<div class="film-input">
+<div class="topic-tools"><label for="topic-select">当前选题 <small>ACTIVE STORY</small></label><div><select id="topic-select"><option>正在读取…</option></select><button id="create-topic" class="studio-mini" type="button" title="新建选题">＋</button></div></div>
+<div class="film-controls"><button id="start-film" class="accent cinema-cta" disabled>启动报馆 <span>▶</span></button><button id="film-pause" class="studio-mini" hidden>暂停</button><button id="read-result" class="accent cinema-cta" hidden>展开成稿 →</button></div>
+</div>
+</section>
+<div id="result-preview" class="result-preview" hidden></div>
+<footer><span>影片工序由 Hotdesk 后端实际产物推进；插画的局部动画不代表额外进度。</span><span>人工确认后再交付 · 不自动发布</span></footer>
+</main>
+<aside id="studio" class="studio" hidden aria-label="报馆工作站">
+<div class="studio-head"><div><span class="eyebrow">HOTDESK / EDITING ROOM</span><h2>报馆的另一面</h2></div><button id="close-workbench" class="ghost" aria-label="关闭工作站">回到影片 ×</button></div>
+<div class="stats" id="metrics"></div>
+<div class="desk"><nav class="rail" aria-label="编辑工序"><div class="sect-label">流程索引<span>INDEX</span></div><div id="stations"></div><div class="rail-foot"><span class="lamp"></span> 人工交付<br><small>NO AUTO-PUBLISH</small></div></nav>
+<section class="paper"><div class="paper-top"><span class="eyebrow">编辑手记 <i></i></span><span class="issue" id="paper-id">DESK / 00</span></div><div id="panel"></div></section></div>
+<div class="studio-end"><a href="/studio/">原版 Hotdesk 后台 ↗</a><button id="follow-home-studio" class="ghost">跟随当前工位</button></div></aside>
+<dialog id="reader" class="reader"><form method="dialog" class="dlg-head"><span class="eyebrow">THE STREET JOURNAL / 终场</span><button aria-label="关闭成稿">×</button></form>
+<div class="reader-top"><span id="reader-status" class="stamp"></span><span id="reader-synthetic" class="local-flag" hidden>合成演示 · 非真实新闻</span></div><div id="reader-platforms" class="tabs"></div><article id="reader-body"></article><div class="reader-actions"><button id="reader-copy" class="accent">复制本平台稿件</button><a id="reader-export" class="btn ghost" href="" download>下载审核稿 ↓</a><button id="reader-review" class="ghost">打开人工审稿</button></div><p class="muted">交付前逐条核实事实、配图版权和平台规则。不会自动确认或发布。</p></dialog>
+<dialog id="dialog"><form method="dialog" class="dlg-head"><span class="eyebrow">EDITORIAL DESK / 操作</span><button aria-label="关闭">×</button></form><div id="dialog-body"></div></dialog><div id="toast" role="status"></div></body></html>

@@ -4,7 +4,7 @@ export async function runPipeline(store,id){
   if(!modelConfigured())throw new Error('尚未配置独立模型。可用 Codex/Claude Code/Antigravity 通过 CLI 或 MCP 领取任务，无需在此填写模型密钥。');
   return tracked(store,'model_pipeline',id,{model:process.env.HOTDESK_MODEL},async()=>{
     const completed=[];
-    for(let step=0;step<6;step++){
+    for(let step=0;step<7;step++){
       const stage=store.next(id);if(['done','paused','collect'].includes(stage))return {completed,next:stage};
       if(stage==='research'&&store.latest(id,'editor')?.content.recommendation!=='research')return {completed,next:stage,message:'初筛建议观察/跳过，自动研究已停下；可由 Agent 手动决定继续'};
       const task=await callTool(store,'claim_task',{topic_id:id,actor:`model:${process.env.HOTDESK_MODEL}`});

@@ -1,0 +1,43 @@
+name: Verify Hotdesk
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            source/newsroom/package-lock.json
+      - name: Install locked dependencies
+        run: |
+          npm ci
+          npm ci --prefix source/newsroom
+      - name: Rebuild the renderer
+        run: |
+          npm run build:newsroom
+          git diff --exit-code -- public/newsroom/scene/app.js public/newsroom/scene/app.js.LEGAL.txt public/newsroom/scene/style.css public/newsroom/scene/index.html
+      - name: Check and test
+        run: |
+          npm run check
+          npm test

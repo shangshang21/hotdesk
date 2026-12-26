@@ -1,0 +1,177 @@
+@font-face{font-family:Bao;src:url(fonts/bao.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Shou;src:url(fonts/shou.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Song;src:url(fonts/song.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--paper:#EFE6D2;--ink:#10262A;--night:#17393D;--chalk:#EFE6D2;--mid:#8FB0A6;--hot:#F1FF1A;--pad:clamp(20px,4vw,56px)}
+*{box-sizing:border-box;margin:0}
+html{background:var(--paper);color:var(--ink);font-family:Song,"Songti SC","Noto Serif SC",SimSun,serif;font-weight:800;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden}
+#c{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;display:block}
+main{position:relative;z-index:1}
+.stage{height:calc(var(--n)*100vh);height:calc(var(--n)*100lvh)}
+::selection{background:var(--ink);color:var(--paper)}
+
+.mast{position:fixed;z-index:3;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 14px) var(--pad) 0;color:var(--ink);transition:color .35s;pointer-events:none}
+[data-tone=chalk] .mast{color:var(--chalk)}
+.mast a{pointer-events:auto;white-space:nowrap;color:inherit;text-decoration:none;font-size:18px;letter-spacing:.1em}
+.mast nav{display:flex}
+.mast nav a{display:grid;place-items:center;width:22px;height:32px}
+.mast nav i{display:block;width:3px;height:11px;border-radius:2px;background:currentColor;opacity:.55;transition:height .25s,opacity .25s;transform:rotate(4deg)}
+.mast nav a:nth-child(odd) i{transform:rotate(-5deg)}
+.mast nav a:hover i{height:18px;opacity:1}
+.mast nav a[aria-current] i{height:22px;opacity:1}
+#snd{pointer-events:auto;display:flex;align-items:center;gap:7px;min-height:40px;padding:0;margin-left:clamp(10px,2vw,28px);background:none;border:0;color:inherit;font:800 15px Song,"Songti SC",serif;cursor:pointer}
+#snd b{font-weight:800;min-width:2em;text-align:left}
+#snd svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#snd .w{opacity:0}#snd[aria-pressed=true] .w{opacity:1}#snd[aria-pressed=true] .x{opacity:0}
+.mast nav{margin-left:auto}
+.mast a[href="#s0"]:first-child,.mast nav,#snd{transition:background .3s,color .3s}
+.mast>a,.mast>nav,.mast>#snd{padding:0 9px!important;margin-right:-9px;height:36px;display:flex;align-items:center;border-radius:3px 5px 4px 6px}
+.mast>a{margin:0 0 0 -9px}.mast>nav{margin-right:0}
+[data-tone=chip] .mast{color:var(--chalk)}
+[data-tone=chip] .mast>a,[data-tone=chip] .mast>nav,[data-tone=chip] .mast>#snd{background:var(--ink)}
+a:focus-visible,#snd:focus-visible{outline:2px solid currentColor;outline-offset:4px}
+
+.cap{position:fixed;z-index:2;left:var(--pad);bottom:calc(env(safe-area-inset-bottom) + 30px);opacity:0;visibility:hidden;color:var(--chalk)}
+.cap h1,.cap p{font-weight:800;font-size:clamp(23px,2.7vw,42px);line-height:1.42;letter-spacing:.02em;text-wrap:balance}
+
+.cap span{display:inline-block}
+.cap6 span,.cap2 span,.cap4 span,.cap5 span,.cap7 span{background:var(--ink);padding:.02em 0 .1em .22em;margin:0 0 .1em 0}
+.cap6,.cap2,.cap4,.cap5,.cap7{margin-left:-.3em}
+
+/* 拉杆：真按钮，盖在画里的把手上 */
+#lever{position:fixed;left:0;top:0;z-index:3;width:0;height:0;border:0;padding:0;background:none;color:var(--ink);cursor:pointer;visibility:hidden}
+#lever::before{content:"";position:absolute;left:-90px;top:-70px;width:180px;height:260px}
+#lever span{position:absolute;left:40px;top:-78px;white-space:nowrap;background:var(--paper);display:flex;align-items:center;gap:8px;font:800 21px Song,"Songti SC",serif;letter-spacing:.08em;padding:7px 14px 9px;border:2.5px solid var(--ink);border-radius:4px 7px 5px 8px;transform:rotate(-3deg);animation:tug .75s steps(2) infinite}
+#lever svg{width:17px;height:24px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round}#lever.on{visibility:visible}#lever:focus-visible{outline:none}#lever:focus-visible span{outline:3px solid var(--paper);outline-offset:4px}
+@keyframes tug{to{transform:translateY(7px) rotate(2deg)}}
+.held #s7,.held #s8{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+/* 第 8 站：报纸。画布照着这几个框画 */
+.spread{position:sticky;min-height:100vh;min-height:100svh;display:grid;color:var(--ink);padding:calc(env(safe-area-inset-top) + 64px) var(--pad) calc(env(safe-area-inset-bottom) + 26px);grid-template:minmax(0,1fr)/minmax(0,4.4fr) minmax(0,1fr);gap:clamp(20px,2.6vw,48px)}
+.next{grid-area:1/2;align-self:end;height:min(40vh,19vw);margin-bottom:4vh}
+.sheet{grid-area:1/1;display:grid;grid-template:auto auto 1fr/minmax(0,.52fr) minmax(0,1fr);column-gap:clamp(18px,2.2vw,44px);padding:clamp(14px,1.5vw,30px) clamp(18px,2.4vw,48px);height:100%}
+.sheet header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px solid var(--ink);padding-bottom:6px;font-size:16px}
+.sheet header b{font-size:20px;letter-spacing:.12em}
+.fig{grid-area:2/1/4/2;min-height:0}
+.sheet h2{grid-area:2/2;font:400 min(9.1vw,19vh)/1 Bao,Song,serif;padding:.16em 0 .12em;white-space:nowrap}
+.sheet h2 span{display:inline}
+.sheet ul{grid-area:3/2;list-style:none;padding:0;display:grid;grid-auto-rows:1fr}
+.sheet li{border-top:2.5px solid var(--ink)}
+.sheet li a{display:grid;grid-template-columns:min(20.6vw,40vh) minmax(0,1fr);gap:0 1em;align-items:center;height:100%;padding:.3em 0;color:inherit;text-decoration:none;font-size:clamp(16px,min(1.5vw,2.7vh),30px);line-height:1.5}
+.sheet li b{font:400 min(5vw,9.8vh)/1.1 Bao,Song,serif;text-decoration:underline;text-decoration-thickness:.075em;text-underline-offset:.16em}
+.sheet li a:hover,.sheet li a:focus-visible{background:var(--ink);color:var(--paper);outline:none;box-shadow:-10px 0 0 var(--ink),10px 0 0 var(--ink)}
+.sheet code{font:700 .92em ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;display:block}
+
+.hint{position:fixed;z-index:2;left:50%;bottom:26px;width:26px;margin-left:-13px;transition:opacity .3s;animation:nod 1.1s steps(3) infinite alternate}
+.hint path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}
+.started .hint{opacity:0}
+@keyframes nod{to{transform:translateY(8px)}}
+
+@media (max-aspect-ratio:82/100){
+  .mast nav a{width:16px}
+  .spread{grid-template:minmax(96px,1fr) auto/minmax(0,1fr);gap:14px;padding-left:14px;padding-right:14px}
+  .next{grid-area:1/1;height:100%;width:62%;justify-self:start;margin:0}
+  .sheet{grid-area:2/1;grid-template:auto auto auto/minmax(0,.94fr) minmax(0,1fr);column-gap:10px;padding:12px 16px 8px;height:auto;max-height:none}
+  .fig{grid-area:2/1;height:clamp(150px,25vh,300px)}
+  .sheet h2{grid-area:2/2;align-self:center;font-size:clamp(40px,12.2vw,92px);padding:0}
+  .sheet h2 span{display:block}.sheet ul{grid-area:3/1/4/3;display:block}.sheet li a{grid-template-columns:4.9em minmax(0,1fr);gap:0 .6em;align-items:baseline;height:auto;font-size:clamp(16px,2.3vw,24px);line-height:1.55;padding:.5em 0 .56em}
+  .sheet li b{font:inherit;font-size:1.18em;text-decoration-thickness:3px;text-underline-offset:.24em}
+  .cap{right:var(--pad);bottom:calc(env(safe-area-inset-bottom) + 22px)}
+}
+@media (min-aspect-ratio:82/100){.cap1 p{max-width:9.6em}}
+@media (max-width:380px){.cap h1,.cap p{font-size:20.5px}}
+@media (max-width:340px){.cap h1,.cap p{font-size:18.5px}}
+/* 横着拿的手机：矮，字挤一挤 */
+@media (min-aspect-ratio:82/100) and (max-height:560px){
+  .spread{padding-top:50px;padding-bottom:16px;gap:14px}
+  .sheet{grid-template:auto 1fr/minmax(0,.5fr) minmax(0,1fr);padding:8px 18px;column-gap:14px}.sheet header{display:none}.fig{grid-area:1/1/3/2}
+  .sheet h2{grid-area:1/2;font-size:min(7.4vw,17vh);padding:4px 0 6px}.sheet ul{grid-area:2/2}
+  .sheet li a{font-size:14px;line-height:1.36;padding:0;grid-template-columns:min(17vw,38vh) minmax(0,1fr)}.sheet li b{font-size:min(4vw,8.6vh)}.sheet code{font-size:12.5px;line-height:1.36}
+}
+@media (max-aspect-ratio:82/100) and (max-height:700px){.spread{padding-top:52px;padding-bottom:14px;gap:8px;grid-template-rows:minmax(72px,1fr) auto}.fig{height:128px}.sheet li a{font-size:15px;line-height:1.45;padding:.34em 0 .4em}}
+@media (min-aspect-ratio:82/100) and (max-height:385px){.spread{padding-top:46px;padding-bottom:10px}.sheet{padding:4px 16px}.sheet li a{font-size:12.5px;line-height:1.25}.sheet code{font-size:11.5px;line-height:1.22}}
+/* 没有 WebGL：静帧加字，话照样讲完 */
+.flat #c,.flat .hint,.flat #lever,.flat #snd{display:none}.flat .mast{position:absolute}
+.flat main{padding:88px var(--pad) 48px;max-width:1120px;margin:0 auto}
+.flat .stage{height:auto;margin-bottom:clamp(40px,8vw,88px)}.flat .stage img{display:block;width:100%;height:auto;border:3px solid var(--ink)}
+.flat .cap{position:static;opacity:1!important;visibility:visible!important;color:var(--ink);margin:14px 0 0}.flat .cap span{background:none;opacity:1!important;padding:0;margin:0}
+.flat .spread{position:static;min-height:0;opacity:1!important;display:block;padding:0}.flat .next{display:none}.flat .sheet{max-height:none;height:auto;border:3px solid var(--ink)}.flat .fig{height:auto}.flat .fig img{border:0;mix-blend-mode:multiply}
+@media (prefers-reduced-motion:reduce){.hint,#lever span{animation:none}}
+.nojs{padding:80px var(--pad);max-width:900px;margin:0 auto}.nojs img{display:block;width:100%;height:auto}.nojs p{margin:12px 0 48px;font-size:22px;line-height:1.5}
+
+/* Private workbench scene only; no narrative captions or clickable auto-release. */
+.workbench-scene .mast,.workbench-scene .cap,.workbench-scene .hint,.workbench-scene #lever {display:none!important}
+/* Spread uses measured layout geometry to draw the original 3D paper and house. Hide its original copy visually, never collapse the boxes. */
+.workbench-scene .spread{visibility:hidden!important;pointer-events:none!important}
+.workbench-scene .spread *{visibility:hidden!important}
+.workbench-scene body{scrollbar-width:none}.workbench-scene body::-webkit-scrollbar{display:none}
+.workbench-scene main{pointer-events:none}
+
+.workbench-fallback main{display:none!important}
+.workbench-still{width:100vw;height:100vh;object-fit:cover;display:block}
+
+/* Production mode keeps the original scene full-screen. UI is drawn on the
+   original paper/canvas, never inside a workbench or separate player frame. */
+.production-scene,.production-scene body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+.production-scene .mast,.production-scene .cap,.production-scene .hint,.production-scene #lever{display:none!important}
+.production-scene #c{width:100vw;height:100vh;height:100dvh}
+.production-scene main{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.production-scene .stage{position:absolute;inset:0;height:100%;visibility:hidden}
+.production-scene #s8{visibility:hidden;display:block}
+.production-scene #s8.production-finish.production-unfolded{visibility:visible;pointer-events:none}
+.production-scene .spread{position:absolute;top:0!important;inset:0;min-height:0;height:100%;pointer-events:none;padding:calc(env(safe-area-inset-top) + 64px) var(--pad) calc(env(safe-area-inset-bottom) + 56px)}
+.production-scene .production-sheet{grid-template:auto auto minmax(0,1fr)/minmax(0,.57fr) minmax(0,1fr);height:100%;overflow:hidden}
+.production-finish.production-unfolded .production-sheet{animation:production-letter .9s ease-out both}
+@keyframes production-letter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.production-sheet h2{font-family:Song,'Songti SC','Noto Serif CJK SC',serif;font-weight:800;font-size:clamp(24px,4.2vw,62px);letter-spacing:-.06em;line-height:1.2;white-space:normal;overflow-wrap:anywhere;align-self:center;margin:.35em 0}
+.production-paper-copy{grid-area:3/2;display:flex;flex-flow:column;gap:10px;align-items:flex-start;border-top:2px solid var(--ink);padding-top:12px;overflow:hidden;font-family:Song,'Noto Serif CJK SC','Songti SC',serif}
+.production-paper-copy p{font-size:clamp(13px,1.42vw,21px);line-height:1.7;font-weight:500;overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
+.production-paper-rule{width:90%;height:14px;opacity:.45;background:repeating-linear-gradient(180deg,transparent 0 6px,var(--ink) 7px 8px)}
+#production-paper-open{pointer-events:auto;cursor:pointer;border:2px solid var(--ink);background:var(--hot);color:var(--ink);font:800 clamp(13px,1.4vw,21px) Song,'Songti SC',serif;padding:8px 14px;transform:rotate(-1.2deg);box-shadow:3px 3px 0 var(--ink)}
+#production-paper-open:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+#production-wipe{position:fixed;pointer-events:none;z-index:4;top:-12%;bottom:-12%;left:-38%;width:90%;opacity:0;background:repeating-linear-gradient(180deg,#8c9a7a22 0 2px,transparent 3px 13px),linear-gradient(100deg,#b7ba98,#efe6d2 30%,#f7f0d8 76%,#b8bba0);border-right:8px solid var(--hot);box-shadow:12px 0 18px #10262ab0}
+#production-still{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;z-index:0}
+.production-fallback #c{display:none}
+#production-fallback-label{position:fixed;top:calc(env(safe-area-inset-top) + 44px);left:var(--pad);z-index:3;padding:3px 7px;background:var(--ink);color:var(--paper);font:11px sans-serif}
+.production-fallback .production-sheet{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 7px 0 #7c897f}
+.production-fallback #production-still[src$='/8.jpg']{object-fit:contain;background:var(--paper)}
+@media(max-aspect-ratio:82/100){.production-scene .spread{display:grid;grid-template:minmax(56px,.4fr) auto/minmax(0,1fr);gap:8px;padding:calc(env(safe-area-inset-top) + 58px) 14px calc(env(safe-area-inset-bottom) + 54px)}.production-scene .production-sheet{grid-template:auto auto auto/minmax(0,.55fr) minmax(0,1fr);gap:8px;padding:10px;height:auto;max-height:72vh}.production-sheet header{font-size:10px}.production-sheet header b{font-size:15px}.production-sheet h2{grid-area:2/2;line-height:1.18;font-size:clamp(21px,6.5vw,37px)}.production-sheet .fig{grid-area:2/1;height:min(26vh,160px)}.production-paper-copy{grid-area:3/1/4/3;gap:6px;padding-top:6px}.production-paper-copy p{font-size:13px;line-height:1.5;-webkit-line-clamp:4}.production-paper-rule{display:none}#production-paper-open{padding:6px 10px;font-size:14px}}
+@media(max-height:460px) and (min-aspect-ratio:82/100){.production-scene .spread{padding-top:28px;padding-bottom:20px}.production-sheet h2{font-size:clamp(18px,3vw,29px)}.production-paper-copy p{-webkit-line-clamp:2}.production-paper-rule{display:none}#production-paper-open{padding:4px 9px}}
+@media(prefers-reduced-motion:reduce){.production-finish.production-unfolded .production-sheet{animation:none}#production-wipe{display:none}}
+
+/* Optional low-load film: original 3D captures in a single same-page media
+   element. The real backend director still chooses what is playing. */
+.production-clips #c{display:none}
+#production-video,#production-clip-still{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;object-fit:cover;z-index:0;background:var(--night);pointer-events:none}
+#production-clip-still[hidden]{display:none!important}
+#production-clip-label{position:fixed;top:calc(env(safe-area-inset-top) + 56px);right:var(--pad);z-index:10;background:#10262ade;color:var(--paper);padding:3px 8px;border:1px solid #b7bca74d;font:10px/1.5 system-ui,sans-serif;letter-spacing:.03em}
+.production-clips[data-production-scene="8"] #production-video,.production-clips[data-production-scene="8"] #production-clip-still{object-fit:contain;background:var(--paper)}
+.production-clips .production-sheet{background:#efe6d2eb;border:2px solid var(--ink);box-shadow:6px 6px #86928a88,10px 10px #10262a38}
+@media(max-width:550px){#production-clip-label{top:calc(env(safe-area-inset-top) + 46px);right:14px;font-size:8px;padding:3px 6px}.production-clips .production-sheet{box-shadow:3px 4px #86928a99}}
+
+/* Render mode label deliberately avoids the controller's top-left demo stamp
+   and top-right backstage entry. */
+#production-clip-label,#production-fallback-label{left:50%;right:auto;top:calc(env(safe-area-inset-top) + 24px);transform:translateX(-50%);text-align:center;white-space:nowrap;max-width:calc(100vw - 30px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+@media(max-width:700px){#production-clip-label,#production-fallback-label{top:calc(env(safe-area-inset-top) + 83px);font-size:9px;padding:3px 6px}}
+@media(max-aspect-ratio:82/100){
+  .production-clips[data-production-scene="8"] #production-video,.production-clips[data-production-scene="8"] #production-clip-still{object-fit:cover}
+  .production-clips .spread{grid-template:1fr/minmax(0,1fr);display:grid;align-items:center;padding:calc(env(safe-area-inset-top) + 130px) 18px calc(env(safe-area-inset-bottom) + 88px)}
+  .production-clips .next,.production-clips .production-sheet .fig{display:none}
+  .production-clips .production-sheet{grid-area:1/1;grid-template:auto auto auto/minmax(0,1fr);gap:9px;height:auto;max-height:calc(100dvh - 235px);padding:18px 16px;background:#efe6d2f5}
+  .production-clips .production-sheet h2{grid-area:2/1;font-size:clamp(23px,7vw,35px);margin:.5em 0;letter-spacing:-.055em}
+  .production-clips .production-paper-copy{grid-area:3/1;gap:8px;padding-top:10px}
+  .production-clips .production-paper-copy p{-webkit-line-clamp:5;font-size:14px;line-height:1.65}
+}
+
+/* A turning sheet is a material transition, not a glass UI overlay.
+   Irregular ink-cut edge and faint fibre/ruled lines echo the original scene. */
+#production-wipe{
+  border-right:0;
+  background:
+    linear-gradient(95deg,transparent 0 86%,#10262a14 92%,#10262a2c 97%,transparent 100%),
+    repeating-linear-gradient(178deg,transparent 0 9px,#596a5614 10px 11px,transparent 12px 17px),
+    linear-gradient(98deg,#b7ac92,#efe6d2 22%,#f7f0dd 76%,#d4d0b5);
+  clip-path:polygon(0 0,97.8% 0,98.5% 5%,97.8% 9%,99.1% 14%,98.3% 19%,99.3% 24%,98.8% 29%,99.5% 34%,98.2% 40%,99.1% 45%,98% 50%,99.5% 55%,98.3% 59%,98.9% 64%,97.9% 70%,99% 76%,98.1% 82%,99.2% 87%,98.4% 93%,99.5% 100%,0 100%);
+  filter:drop-shadow(7px 0 8px #10262a90);
+}
