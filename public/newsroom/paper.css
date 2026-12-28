@@ -45,11 +45,19 @@
 .sh-head{padding:6px 130px 30px 0}.sh h2{font:400 clamp(44px,8vw,86px)/1 Bao;margin:0}.sh-head p{margin:8px 0 0;text-wrap:balance}
 .sh-rows{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 3px;--row:206px;background:repeating-linear-gradient(transparent 0 194px,#8C8B78 194px 197px,#5E665C 197px 204px,#081b1e 204px 206px)}
 #nr-production .sh-one{position:relative;width:var(--w);height:206px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);flex:none}
-.sh-one span{position:absolute;left:0;right:0;bottom:12px;height:var(--h);background:#EFE6D2;border:2px solid var(--ink);border-radius:2px 3px 1px 2px;writing-mode:vertical-rl;overflow:hidden;font:800 13px/1 Song,serif;letter-spacing:.03em;display:flex;align-items:center;padding:11px 0 34px;white-space:nowrap;transform:rotate(var(--t));transform-origin:50% 100%;transition:transform .18s}
+.sh-one span{position:absolute;left:0;right:0;bottom:12px;height:var(--h);background:#EFE6D2;border:2px solid var(--ink);border-radius:2px 3px 1px 2px;writing-mode:vertical-rl;overflow:hidden;font:800 13px/1 Song,serif;letter-spacing:.03em;display:flex;align-items:center;padding:9px 0 37px;white-space:nowrap;transform:rotate(var(--t));transform-origin:50% 100%;transition:transform .18s}
 .sh-one[data-c="1"] span{background:#DCDCCB}.sh-one[data-c="2"] span{background:#A9B9AC}.sh-one[data-c="3"] span{background:#C3CDBE}
 .sh-one>b{position:absolute;left:3px;right:3px;bottom:16px;background:var(--ink);color:var(--paper);font:800 11px/1.05 Song,serif;padding:3px 0;text-align:center;overflow-wrap:anywhere;transition:transform .18s}
 .sh-one i{position:absolute;left:34%;width:13px;height:15px;bottom:calc(var(--h) + 8px);background:#F1FF1A;border:1.5px solid var(--ink);clip-path:polygon(0 18%,62% 0,100% 34%,100% 100%,0 100%);transition:transform .18s}
 .sh-one:hover span,.sh-one:focus-visible span{transform:translateY(-13px)}.sh-one:hover b,.sh-one:focus-visible b,.sh-one:hover i,.sh-one:focus-visible i{transform:translateY(-13px)}
 .sh-one.in span,.sh-one.in b{animation:sh-in .3s}@keyframes sh-in{0%{transform:translateY(-6px)}55%{transform:translateY(2px)}}.sh-one.in i{animation:sh-tip .45s .12s backwards}@keyframes sh-tip{0%{transform:translateY(16px)}}
-.sh-fly{position:fixed;z-index:9;overflow:hidden;transform-origin:0 0;margin:0!important;pointer-events:none}
+.sh-one span::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#10262a30,transparent 12%,transparent 83%,#fff5 90%,#10262a33);box-shadow:inset 0 3px #fff3,inset 0 -3px #10262a29;pointer-events:none}
+.sh-fly{position:fixed;z-index:9;transform-origin:0 0;padding:0;pointer-events:none}
+.sh-panel{position:absolute;inset:0 50% 0 0;overflow:hidden;box-shadow:0 5px 8px #081b1e44}
+.sh-panel .np-sheet{width:var(--w);transform:none;transition:none}
+.sh-panel::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 94%,#382d1c30)}
+.sh-flap{left:50%;right:0;transform-origin:left center}
+.sh-flap .np-sheet{margin-left:calc(var(--w) / -2)}
+.sh-flap::after{background:linear-gradient(90deg,#382d1c22,transparent 5%)}
+.sh-reverse{position:absolute;inset:0;z-index:1;opacity:0;background:linear-gradient(90deg,#bfb69f,#e7decaee 5%,#efe6d2ed 94%,#c9c0ab);border-block:3px double #998f79}
 @media(prefers-reduced-motion:reduce){.np *,.sh *{animation:none!important;transition:none!important}}

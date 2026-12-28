@@ -58,15 +58,82 @@ export function open(host,{paper,note='',send=null,exportUrl=null,onPrinted=null
  draw();return {redraw:draw,paper:()=>p};
 }
 
+// 优先用标题中完整的一句做书脊。长句保留首尾，原题仍供悬停、读屏和打开时使用。
+export function spineTitle(title) {
+  const chars = Array.from(title.trim());
+  if (chars.length <= 8) return chars.join('');
+  const clauses = title.split(/[，,。！？!?；;：:]/u).map(x => x.trim());
+  const fit = clauses.reverse().find(x => {
+    const n = Array.from(x).length;
+    return n >= 4 && n <= 8;
+  });
+  return fit || chars.slice(0, 4).join('') + '…' + chars.slice(-3).join('');
+}
+
+// 保留清样原有的排版宽度、字色与付印状态。两半绕同一折痕合拢，最后侧转入架。
+function foldToShelf(shelf, target, from, width, height) {
+  const {node: sheet, rect} = from;
+  const fly = $('div', 'np sh-fly');
+  fly.dataset.state = 'printed';
+  fly.inert = true;
+  const left = rect.left + (rect.width - width) / 2;
+  const top = rect.top + (rect.height - height) / 2;
+  // 只折可见的头版，避免长文被纵向压扁。
+  const cover = Math.min(height, Math.max(innerHeight - top, width * 1.36));
+  Object.assign(fly.style, {
+    left: left + 'px', top: top + 'px', width: width + 'px', height: cover + 'px',
+  });
+  fly.style.setProperty('--w', width + 'px');
+  const fixed = $('div', 'sh-panel'), flap = $('div', 'sh-panel sh-flap');
+  fixed.append(sheet);
+  const reverse = $('div', 'sh-reverse');
+  flap.append(sheet.cloneNode(true), reverse);
+  fly.append(fixed, flap);
+  shelf.append(fly);
+
+  const z = target.querySelector('span').getBoundingClientRect();
+  target.style.visibility = 'hidden';
+  const duration = 1250;
+  const hinge = width / 2;
+  const scale = Math.min(.55, innerHeight * .49 / cover);
+  const move = (x, y, sx, sy = sx) =>
+    `translate(${x - left}px,${y - top}px) scale(${sx},${sy})`;
+  const land = dy => move(z.left, z.top + dy, z.width / hinge, z.height / cover);
+  const ease = 'cubic-bezier(.35,0,.25,1)';
+  // 原纸绕中心轻微旋转，飞行层以左上角为原点。对齐两者，长稿也不会在起折时横跳。
+  const start = `translate(50%, ${height/2}px) rotate(-.35deg) translate(-50%, ${-height/2}px)`;
+  const k = fly.animate([
+    {transform:start, offset:0, easing:ease},
+    {transform:move((innerWidth - hinge * scale) / 2, Math.max(16, (innerHeight - cover * scale) / 2), scale), offset:.49, easing:ease},
+    {transform:land(-60), offset:.81, easing:'cubic-bezier(.45,0,.85,.55)'},
+    {transform:land(0), offset:1},
+  ], {duration, fill:'forwards'});
+  flap.animate([
+    {transform:'perspective(1800px) rotateY(0deg)', filter:'brightness(1)'},
+    {transform:'perspective(1800px) rotateY(-92deg)', filter:'brightness(.69)'},
+    {transform:'perspective(1800px) rotateY(-180deg)', filter:'brightness(1)'},
+  ], {duration:duration * .49, easing:ease, fill:'forwards'});
+  // 折过中线时露出纸背，隐约透出反面的油墨。
+  reverse.animate([{opacity:0}, {opacity:1}], {
+    delay:duration * .49 * .33, duration:30, fill:'forwards',
+  });
+  play('fold', .5);
+  const sound = setTimeout(() => {
+    if (fly.getClientRects().length) play('bundle', .9);
+  }, duration - 150);
+  k.onfinish = k.oncancel = () => {
+    clearTimeout(sound);
+    fly.remove();
+    target.style.visibility = '';
+    target.classList.add('in');
+  };
+}
+
 // 档案架。每份报纸一个脊，顶上露着当初那条热搜的一角
 export function shelf(host,{issues,fresh=null,from=null,onPick}){
+ const width=from?.node.offsetWidth, height=from?.node.offsetHeight;
  const S=$('div','sh'),H=$('div','sh-head');H.append($('h2','','档案架'),$('p','',issues.length?`一共${cn(issues.length)}期，都是你盖过章的。`:'还空着。盖过章的报纸会放到这里。'));const B=$('div','sh-rows');S.append(H,B);host.replaceChildren(S);
- for(const i of issues){const r=rnd(i.no*131+7),b=$('button','sh-one');b.type='button';b.style.setProperty('--h',(150+r()*26|0)+'px');b.style.setProperty('--w',(28+r()*13|0)+'px');b.style.setProperty('--t',((r()-.5)*2.2).toFixed(2)+'deg');b.dataset.c=(r()*4|0);b.setAttribute('aria-label',`第${cn(i.no)}号，${i.title}`);b.title=i.slip;b.append($('i'),$('span','',i.title),$('b','',cn(i.no)));b.onclick=()=>onPick(i.no);if(i.no===fresh)b.classList.add('fresh');B.append(b);}
- const f=fresh&&B.querySelector('.fresh');if(!f)return;f.scrollIntoView({block:'center'});if(!from||still()){return;}
- // 报纸折起来，竖着插进去
- const a=from.rect,z=f.getBoundingClientRect(),g=from.node;g.classList.add('sh-fly');g.style.cssText+=`;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`;document.getElementById('nr-production').append(g);f.style.visibility='hidden';
- const mid=`translate(${(innerWidth-a.width)/2-a.left}px,${Math.max(20,z.top-250)-a.top}px)`,s=Math.min(.42,190/Math.min(a.height,innerHeight));
- const k=g.animate([{transform:'none',offset:0},{transform:`${mid} scale(${s})`,offset:.42,easing:'cubic-bezier(.5,0,.6,1)'},{transform:`translate(${z.left-a.left}px,${z.top-70-a.top}px) scale(${z.width/a.width},${z.height/a.height})`,offset:.80,easing:'cubic-bezier(.4,0,1,1)'},{transform:`translate(${z.left-a.left}px,${z.top-a.top}px) scale(${z.width/a.width},${z.height/a.height})`,offset:1}],{duration:1150,easing:'cubic-bezier(.4,0,.3,1)',fill:'forwards'});
- play('fold',.5);setTimeout(()=>play('bundle',.9),870);
- k.onfinish=()=>{g.remove();f.style.visibility='';f.classList.add('in');};
+ for(const i of issues){const r=rnd(i.no*7919+7),b=$('button','sh-one');b.type='button';b.style.setProperty('--h',(162+r()*14|0)+'px');b.style.setProperty('--w',(28+r()*13|0)+'px');b.style.setProperty('--t',((r()-.5)*2.2).toFixed(2)+'deg');b.dataset.c=(r()*4|0);b.setAttribute('aria-label',`第${cn(i.no)}号，${i.title}`);b.title=i.title===i.slip?i.title:[i.title,i.slip].filter(Boolean).join('\n');b.append($('i'),$('span','',spineTitle(i.title)),$('b','',cn(i.no)));b.onclick=()=>onPick(i.no);if(i.no===fresh)b.classList.add('fresh');B.append(b);}
+ const f=fresh&&B.querySelector('.fresh');if(!f)return;f.scrollIntoView({block:'center'});if(!width||!height||still()||!f.animate){return;}
+ foldToShelf(S,f,from,width,height);
 }
