@@ -42,7 +42,7 @@
 .np-tool.up{cursor:grabbing}.np-tool.up span{opacity:.0}
 /* 档案架 */
 .sh{--ink:#10262A;--paper:#EFE6D2;min-height:100vh;color:var(--paper);font:800 16px/1.6 Song,"Songti SC",serif;padding:0 max(18px,5vw) 60px}
-.sh-head{padding:6px 130px 30px 0}.sh h2{font:400 clamp(44px,8vw,86px)/1 Bao;margin:0}.sh-head p{margin:8px 0 0;text-wrap:balance}
+.sh-head{padding:6px 130px 30px 0}.sh-head h2{font:400 clamp(44px,8vw,86px)/1 Bao;margin:0}.sh-head p{margin:8px 0 0;text-wrap:balance}
 .sh-rows{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 3px;--row:206px;background:repeating-linear-gradient(transparent 0 194px,#8C8B78 194px 197px,#5E665C 197px 204px,#081b1e 204px 206px)}
 #nr-production .sh-one{position:relative;width:var(--w);height:206px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);flex:none}
 .sh-one span{position:absolute;left:0;right:0;bottom:12px;height:var(--h);background:#EFE6D2;border:2px solid var(--ink);border-radius:2px 3px 1px 2px;writing-mode:vertical-rl;overflow:hidden;font:800 13px/1 Song,serif;letter-spacing:.03em;display:flex;align-items:center;padding:9px 0 37px;white-space:nowrap;transform:rotate(var(--t));transform-origin:50% 100%;transition:transform .18s}
