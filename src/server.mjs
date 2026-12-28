@@ -10,6 +10,7 @@ import { modelConfigured } from './worker.mjs';
 import {startNewsroomRun} from './newsroom-run.mjs';
 import {imageFile} from './publish-pack.mjs';
 import {newsroomVisual,newsroomIndex} from './newsroom-visual.mjs';
+import {proof,print,shelf,issue} from './issues.mjs';
 
 export function createApp(store=new Store()){
   const token=randomBytes(32).toString('hex');
@@ -64,6 +65,9 @@ export function createApp(store=new Store()){
         if(url.pathname==='/api/session')return send(200,{token});
         if(url.pathname==='/api/state')return send(200,{topics:store.list(),video_projects:store.listVideoProjects(),jobs:store.jobs(),model_configured:modelConfigured(),config:{feeds:store.setting('feeds',[]),trendradar_path:store.setting('trendradar_path',''),newsnow_base:store.setting('newsnow_base','http://127.0.0.1:4444/api/s')},claims:store.db.prepare("SELECT topic_id,stage,actor,expires_at FROM claims WHERE status='active' AND expires_at>?").all(now())});
         if(url.pathname==='/api/newsroom/state')return send(200,{...newsroomIndex(store),model_configured:modelConfigured()});
+        if(url.pathname==='/api/newsroom/issues')return send(200,{issues:shelf(store)});
+        if(url.pathname.startsWith('/api/newsroom/issue/'))return send(200,issue(store,url.pathname.split('/').at(-1)));
+        if(url.pathname.startsWith('/api/newsroom/proof/'))return send(200,proof(store,url.pathname.split('/').at(-1)));
         if(url.pathname.startsWith('/api/newsroom/visual/'))return send(200,newsroomVisual(store,url.pathname.split('/').at(-1)));
         if(url.pathname==='/api/video_projects')return send(200,{projects:store.listVideoProjects()});
         if(url.pathname.startsWith('/api/video_project/'))return send(200,store.getVideoProject(url.pathname.split('/').at(-1)));
@@ -143,6 +147,7 @@ export function createApp(store=new Store()){
         const content=validate(store,a.topic_id,a.stage,a.content);
         return send(200,store.saveArtifact(a.topic_id,a.stage,content,'human-editor',store.basis(a.topic_id,a.stage),null));
       }
+      if(url.pathname==='/api/newsroom/print')return send(200,print(store,a));
       if(url.pathname==='/api/newsroom/start'){
         const result=startNewsroomRun(store,a);return send(['preparing','running'].includes(result.status)?202:200,result);
       }
@@ -159,7 +164,7 @@ export function createApp(store=new Store()){
         return send(200,await callTool(store,name,a,{origin:'web'}));
       }
       return send(404,{error:'不存在'});
-    }catch(e){return send(400,{error:e.message});}
+    }catch(e){return send(e.status===409?409:400,{error:e.message});}
   });
   return server;
 }

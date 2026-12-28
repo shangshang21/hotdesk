@@ -1,6 +1,7 @@
 // 《一夜报馆》导演层。后台产物是唯一进度依据，镜头只负责叙事。
 // 原作 THREE 渲染保持同一 DOM；仅向 window.__bao.productionScene 发状态。
 import {projectStage} from './live-projection.js';
+import {open as openPaper,shelf as openShelf,cn} from './paper.js';
 const $=s=>document.querySelector(s);
 const q=new URLSearchParams(location.search), explicitDemo=q.get('demo')==='1';
 const P={station:0,lastSlipKey:'',started:false,filmPaused:false,snapshot:null,topic:null,index:null,token:null,entered:performance.now(),selectionEpoch:0,busy:false,pollTicket:null,failed:false,article:null,articleKey:null,lastFrameKey:'',timer:null};
@@ -24,7 +25,7 @@ const reasonWords={
 const platformNames={toutiao:'今日头条',penguin:'企鹅号',baijiahao:'百家号',weitoutiao:'微头条',video60:'口播'};
 const root=document.createElement('div');
 root.id='nr-production';
-root.innerHTML='<div class="nr-brand"><small id="nr-demo-tag" hidden>离线合成演练 · 非真实新闻</small></div><button type="button" class="nr-workshop" id="nr-workshop" title="打开内部工作站">工作站 ↗</button><button type="button" class="nr-sound" id="nr-sound" aria-pressed="false" hidden>声音 · 关</button><section class="nr-opening" id="nr-opening"><div class="nr-paper"><p class="nr-kicker">今夜 · 稿签</p><label for="nr-topic">这篇写什么</label><select id="nr-topic" aria-label="选择今晚的选题" disabled><option>正在连接报馆…</option></select><label class="nr-new-label" id="nr-new-label" hidden>新的选题<input id="nr-new" maxlength="280" placeholder="写一句你关心的新闻"></label><p id="nr-opening-note" class="nr-small" role="status">正在确认本地服务。</p><button id="nr-start" type="button" disabled>今晚开馆 <span aria-hidden="true">→</span></button></div></section><section class="nr-floor" id="nr-floor" hidden><div class="nr-copy"><p class="nr-chapter" id="nr-chapter"></p><h2 id="nr-line"></h2><p class="nr-status" id="nr-status" role="status" aria-live="polite"></p><aside id="nr-live-slip" class="nr-live-slip" aria-label="本次后台实况稿签" aria-live="polite" hidden><header><span id="nr-live-label"></span><span id="nr-live-topic"></span></header><div id="nr-live-lines"></div></aside><div class="nr-foot-note"><span id="nr-counts"></span><span id="nr-wait"></span></div></div><div class="nr-controls"><button id="nr-film-pause" type="button">暂停画面</button><button id="nr-jump" type="button">到实际工位</button><button id="nr-retry" type="button" hidden>继续后台</button><button id="nr-open-article" type="button" hidden>阅读成稿</button><details class="nr-tools"><summary aria-label="其他操作" title="其他操作">···</summary><div class="nr-tools-menu"><button id="nr-task" type="button">暂停后台</button><button id="nr-back" type="button">回到门口</button><button id="nr-legacy-studio" type="button">原版工作站 ↗</button></div></details></div></section><section class="nr-article" id="nr-article" hidden role="region" aria-label="文章交付"><article class="nr-article-sheet"><header><div class="nr-kicker">夜报 · 编辑成稿</div><button id="nr-close-article" type="button">返回镜头 ×</button></header><div id="nr-article-body"></div></article></section>';
+root.innerHTML='<div class="nr-brand"><small id="nr-demo-tag" hidden>离线合成演练 · 非真实新闻</small></div><button type="button" class="nr-workshop" id="nr-workshop" title="打开内部工作站">工作站 ↗</button><button type="button" class="nr-shelf" id="nr-shelf" hidden></button><button type="button" class="nr-sound" id="nr-sound" aria-pressed="false" hidden>声音 · 关</button><section class="nr-opening" id="nr-opening"><div class="nr-paper"><p class="nr-kicker">今夜 · 稿签</p><label for="nr-topic">这篇写什么</label><select id="nr-topic" aria-label="选择今晚的选题" disabled><option>正在连接报馆…</option></select><label class="nr-new-label" id="nr-new-label" hidden>新的选题<input id="nr-new" maxlength="280" placeholder="写一句你关心的新闻"></label><p id="nr-opening-note" class="nr-small" role="status">正在确认本地服务。</p><button id="nr-start" type="button" disabled>今晚开馆 <span aria-hidden="true">→</span></button></div></section><section class="nr-floor" id="nr-floor" hidden><div class="nr-copy"><p class="nr-chapter" id="nr-chapter"></p><h2 id="nr-line"></h2><p class="nr-status" id="nr-status" role="status" aria-live="polite"></p><aside id="nr-live-slip" class="nr-live-slip" aria-label="本次后台实况稿签" aria-live="polite" hidden><header><span id="nr-live-label"></span><span id="nr-live-topic"></span></header><div id="nr-live-lines"></div></aside><div class="nr-foot-note"><span id="nr-counts"></span><span id="nr-wait"></span></div></div><div class="nr-controls"><button id="nr-film-pause" type="button">暂停画面</button><button id="nr-jump" type="button">到实际工位</button><button id="nr-retry" type="button" hidden>继续后台</button><button id="nr-open-article" type="button" hidden>阅读成稿</button><details class="nr-tools"><summary aria-label="其他操作" title="其他操作">···</summary><div class="nr-tools-menu"><button id="nr-task" type="button">暂停后台</button><button id="nr-back" type="button">回到门口</button><button id="nr-legacy-studio" type="button">原版工作站 ↗</button></div></details></div></section><section class="nr-article" id="nr-article" hidden role="region" aria-label="文章交付"><article class="nr-article-sheet"><header><div class="nr-kicker">夜报 · 编辑成稿</div><button id="nr-close-article" type="button">返回镜头 ×</button></header><div id="nr-article-body"></div></article></section>';
 document.body.append(root);
 document.documentElement.classList.add('night-production');
 
@@ -241,34 +242,24 @@ async function showArticle(which=0){
     }
   }catch(e){if(epoch!==P.selectionEpoch||id!==P.topic||P.station!==8)return;P.failed=true;P.snapshot=null;clearArticle();renderingStatus();updateFrame(true);return;}
   if(!P.article||P.articleKey!==key)return;
-  const data=P.article,draft=data.drafts[which]||data.drafts[0],container=$('#nr-article-body');
-  container.replaceChildren();
-  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-  container.append(el('p',(mode()==='demo'?'合成演练稿 · ':'')+'审稿通过 · '+(P.snapshot.review?.approved?'已人工确认':'仍待人工决定')+' · 未发布','nr-article-mark'));
-  const tabs=el('nav',undefined,'nr-article-tabs');
-  data.drafts.forEach((d,i)=>{const b=el('button',platformNames[d.platform]||d.platform);b.type='button';b.setAttribute('aria-current',String(d===draft));b.addEventListener('click',()=>showArticle(i));tabs.append(b);});
-  container.append(tabs,el('h1',draft.title),el('p',draft.reader_question||'','nr-article-deck'));
-  for(const block of draft.blocks||[]){
-    const p=el('p',block.text,'nr-article-copy');if(block.refs?.length)p.append(el('small',' '+block.refs.join(' · '),'nr-ref'));container.append(p);
-  }
-  const refs=el('details',undefined,'nr-reference');refs.append(el('summary','事实与来源（'+data.research.length+'条主张）'));
-  for(const fact of data.research){
-    const item=el('section',undefined,'nr-fact');
-    item.append(el('strong',fact.id+' · '+fact.claim),el('small',({confirmed:'有证据',disputed:'有争议',unknown:'待核实'})[fact.status]||fact.status));
-    for(const e of fact.evidence||[]){
-      const source=data.sources.find(s=>s.id===e.source_id);
-      const p=el('p',e.quote||'');
-      if(source){let safe=null;try{const u=new URL(source.url);if(['http:','https:'].includes(u.protocol))safe=u.href;}catch{}
-        if(safe){const a=el('a',source.title||'原文');a.href=safe;a.target='_blank';a.rel='noopener noreferrer';p.append(' ',a);}
-        else p.append(' '+(source.title||source.id));
-      }item.append(p);
-    }refs.append(item);
-  }
-  container.append(refs);
-  const download=el('a','下载审核稿 ↗','nr-download');download.href='/api/export/'+encodeURIComponent(P.topic);download.download='';container.append(download);
+  let proof;try{proof=await fetchJSON('/api/newsroom/proof/'+encodeURIComponent(id));}catch(e){setText('#nr-status','报纸没取到：'+e.message);return;}
+  if(epoch!==P.selectionEpoch||id!==P.topic||P.station!==8||P.articleKey!==key||proof.write_id+':'+proof.review_id!==key)return;
+  openPaper($('#nr-article-body'),{paper:proof,exportUrl:'/api/export/'+encodeURIComponent(id),onShelf:no=>showShelf(no),
+    note:(mode()==='demo'?'合成演练稿 · ':'')+'审稿通过 · 仍待人工决定 · 未发布',
+    send:async()=>{const out=await fetchJSON('/api/newsroom/print',{topic_id:id,expected_write_id:proof.write_id,expected_review_id:proof.review_id});if(P.snapshot?.review)P.snapshot.review.approved=true;void countShelf();return out;},
+    onPrinted:(p,sheet)=>{if($('#nr-article').hidden)return;const r=sheet.getBoundingClientRect();void showShelf(p.no,{node:sheet,rect:r});}});
   $('#nr-article').hidden=false;
   $('#nr-article').scrollTop=0;
 }
+async function countShelf(){try{const {issues}=await fetchJSON('/api/newsroom/issues');$('#nr-shelf').hidden=!issues.length;setText('#nr-shelf','档案架 · '+cn(issues.length)+'期');return issues;}catch{return [];}}
+async function showShelf(fresh=null,from=null){
+  let issues;try{({issues}=await fetchJSON('/api/newsroom/issues'));}catch(e){setText('#nr-opening-note','档案架没打开：'+e.message);return;}
+  $('#nr-article').hidden=false;$('#nr-article').scrollTop=0;
+  openShelf($('#nr-article-body'),{issues,fresh,from,onPick:async no=>{
+    try{const paper=await fetchJSON('/api/newsroom/issue/'+no);openPaper($('#nr-article-body'),{paper,onShelf:()=>showShelf(no)});$('#nr-article').scrollTop=0;}catch(e){setText('#nr-opening-note','这一期没取到：'+e.message);}}});
+}
+$('#nr-shelf').addEventListener('click',()=>showShelf());
+void countShelf();
 $('#nr-close-article').addEventListener('click',()=>{$('#nr-article').hidden=true;});
 $('#nr-open-article').addEventListener('click',()=>{P.articleSeen=true;showArticle();});
 async function startRun(resume=false){

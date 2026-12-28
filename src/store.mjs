@@ -38,6 +38,7 @@ export class Store {
       CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,topic_id TEXT,kind TEXT NOT NULL,status TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL,input TEXT NOT NULL,result TEXT,error TEXT);
       CREATE TABLE IF NOT EXISTS claims(id TEXT PRIMARY KEY,topic_id TEXT NOT NULL,stage TEXT NOT NULL,actor TEXT NOT NULL,basis TEXT NOT NULL,expires_at TEXT NOT NULL,status TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS video_projects(id TEXT PRIMARY KEY,title TEXT NOT NULL,source_url TEXT,video_path TEXT,status TEXT NOT NULL DEFAULT 'created',route TEXT NOT NULL DEFAULT 'A',voice TEXT NOT NULL DEFAULT 'zh-CN-YunxiNeural',duration REAL DEFAULT 0,width INTEGER DEFAULT 0,height INTEGER DEFAULT 0,stage TEXT NOT NULL DEFAULT 'ingest',created_at TEXT NOT NULL,updated_at TEXT NOT NULL,data TEXT NOT NULL DEFAULT '{}');
+      CREATE TABLE IF NOT EXISTS issues(no INTEGER PRIMARY KEY,topic_id TEXT NOT NULL,write_id TEXT NOT NULL UNIQUE,printed_at TEXT NOT NULL,paper TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS sources_topic ON sources(topic_id); CREATE INDEX IF NOT EXISTS artifacts_topic ON artifacts(topic_id,stage,valid); CREATE INDEX IF NOT EXISTS idx_video_projects_updated ON video_projects(updated_at);
       PRAGMA user_version=1;`);
   }

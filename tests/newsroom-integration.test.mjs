@@ -534,3 +534,57 @@ test('两个独立选题的有效摘要不串台：未选角、等待、重采�
   const changed=await visual(saved[1]);assert.ok(changed.story.sourceTitles.some(s=>s.title==='水杉新增待核验合成资料'));assert.deepEqual(changed.story.factLines,[]);assert.equal(changed.story.opinion,null);assert.equal(changed.story.angle,null);assert.equal(changed.story.review,null);assert.deepEqual(changed.story.draftTitles,[]);assert.equal(changed.run.articleReady,false);assert.doesNotMatch(JSON.stringify(changed.story),/水杉周三晨读七点起|水杉校样核对周三开放边界/);assert.deepEqual((await visual(saved[0])).story,a.story);
   assert.match(paper(3,changed).lines[0],/等待本次事实主张/);assert.match(paper(5,changed).lines[0],/等待本次有效稿件/);assert.match(paper(6,changed).lines[0],/等待本次审查/);
 }));
+
+async function readyTopic(store, title) {
+  const { id } = store.createTopic(title);
+  const quote = '延长开放至晚上九点';
+  const source = store.addSource(id, { kind: 'article', platform: 'web', title: '合成公告', url: 'https://example.org/synthetic/paper/notice', body: `离线合成公告：测试馆十月一日起${quote}。` });
+  const concept = addConceptSource(store, id);
+  await advanceWithFixture(store, id, source, concept, 'angles');
+  if (!store.topic(id).selected_angle) await callTool(store, 'select_angle', { topic_id: id, angle_id: 'A1' });
+  await advanceWithFixture(store, id, source, concept);
+  return id;
+}
+const seal = p => ({ topic_id: p.topic_id, expected_write_id: p.write_id, expected_review_id: p.review_id });
+
+test('盖章成报：看清样不落库；盖章即人工确认并归档一期；同一稿盖两次仍是一期；期号递增', async () => withApp(async ({ store, json, post }) => {
+  const a = await readyTopic(store, '合成选题：测试馆延长开放'), b = await readyTopic(store, '合成选题：第二期');
+  const draft = await json('/api/newsroom/proof/' + a);
+  assert.equal(draft.no, null);
+  assert.deepEqual((await json('/api/newsroom/issues')).issues, []);
+  assert.equal(store.topic(a).approved_artifact, null);
+
+  const first = await post('/api/newsroom/print', seal(draft));
+  assert.equal(first.status, 200);
+  assert.equal((await first.json()).no, 1);
+  assert.equal(store.topic(a).approved_artifact, draft.write_id);
+  assert.equal((await (await post('/api/newsroom/print', seal(draft))).json()).no, 1);
+  assert.equal((await json('/api/newsroom/issues')).issues.length, 1);
+  assert.equal((await json('/api/newsroom/proof/' + a)).no, 1);
+
+  const second = await post('/api/newsroom/print', seal(await json('/api/newsroom/proof/' + b)));
+  assert.equal((await second.json()).no, 2);
+  assert.deepEqual((await json('/api/newsroom/issues')).issues.map(x => x.no), [1, 2]);
+}));
+
+test('盖章只认刚看过的那一稿：无令牌拒绝、未过审拒绝、稿子换版返回 409，都不印', async () => withApp(async ({ store, get, json, post }) => {
+  const id = await readyTopic(store, '合成选题：换版检查'), old = await json('/api/newsroom/proof/' + id);
+  assert.equal((await post('/api/newsroom/print', seal(old), { sendToken: false })).status, 403);
+  assert.equal((await post('/api/newsroom/print', { ...seal(old), expected_write_id: 'a_other' })).status, 409);
+  const { id: raw } = store.createTopic('合成选题：还没写');
+  assert.equal((await get('/api/newsroom/proof/' + raw)).status, 400);
+  assert.equal((await post('/api/newsroom/print', { ...seal(old), topic_id: raw })).status, 400);
+  assert.deepEqual((await json('/api/newsroom/issues')).issues, []);
+  assert.equal(store.topic(id).approved_artifact, null);
+}));
+
+test('归档的报纸是当时的样子：之后补来源、稿件失效，架上那期一字不变；Agent 工具没有盖章入口', async () => withApp(async ({ store, json, post }) => {
+  const id = await readyTopic(store, '合成选题：归档不变');
+  await post('/api/newsroom/print', seal(await json('/api/newsroom/proof/' + id)));
+  const before = await json('/api/newsroom/issue/1');
+  assert.ok(before.drafts[0].blocks.length && before.facts[0].evidence[0].quote);
+  store.addSource(id, { kind: 'article', platform: 'web', title: '后来补的合成资料', url: 'https://example.org/synthetic/paper/later', body: '虚构补充说明，内容待核验。' });
+  assert.equal(store.latest(id, 'write'), null);
+  assert.deepEqual(await json('/api/newsroom/issue/1'), before);
+  for (const name of ['print', 'newsroom_print', 'print_issue']) await assert.rejects(callTool(store, name, { topic_id: id }));
+}));
